@@ -6,6 +6,10 @@ import com.mirego.trikot.http.RequestBuilder
 
 class WebHttpRequestFactory : HttpRequestFactory {
     override fun request(requestBuilder: RequestBuilder): HttpRequest {
-        return WebHttpRequest(requestBuilder)
+        return if (requestBuilder.useFetchAPI) {
+            WebFetchHttpRequest(requestBuilder)
+        } else {
+            WebHttpRequest(requestBuilder)
+        }
     }
 }

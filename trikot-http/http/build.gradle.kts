@@ -21,6 +21,7 @@ kotlin {
 
         val commonTest by getting {
             dependencies {
+                implementation(project(Project.TRIKOT_STREAMS_TEST_UTILS))
                 implementation("org.jetbrains.kotlin:kotlin-test-common")
                 implementation("org.jetbrains.kotlin:kotlin-test-annotations-common")
                 implementation("org.jetbrains.kotlin:kotlin-test")
@@ -34,6 +35,12 @@ kotlin {
             dependencies {
                 implementation("org.jetbrains.kotlin:kotlin-test")
                 implementation("org.jetbrains.kotlin:kotlin-test-junit")
+            }
+        }
+
+        val jsTest by getting {
+            dependencies {
+                implementation("org.jetbrains.kotlin:kotlin-test-js")
             }
         }
 

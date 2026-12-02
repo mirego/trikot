@@ -54,6 +54,21 @@ class RequestBuilder {
     var parameters: Map<String, String> = HashMap()
 
     /**
+     * When true, the JS implementation will use the Fetch API instead of XMLHttpRequest.
+     * Has no effect on non-JS platforms.
+     * Default: false (XHR is used by default).
+     */
+    var useFetchAPI: Boolean = false
+
+    /**
+     * When true and [useFetchAPI] is also true, the Fetch request is sent with `keepAlive: true`
+     * in the RequestInit, allowing the request to outlive the page unload (useful for beacons /
+     * bookmark pings). Has no effect unless [useFetchAPI] is true.
+     * Default: false.
+     */
+    var keepAlive: Boolean = false
+
+    /**
      * Build the request Url using base url, path and parameters
      *
      * Parameters are encoded by default
