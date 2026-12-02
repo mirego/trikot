@@ -175,19 +175,23 @@ public final class com/mirego/trikot/http/RequestBuilder {
 	public final fun getCachePolicy ()Lcom/mirego/trikot/http/CachePolicy;
 	public final fun getFollowRedirects ()Z
 	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getKeepAlive ()Z
 	public final fun getMethod ()Lcom/mirego/trikot/http/HttpMethod;
 	public final fun getParameters ()Ljava/util/Map;
 	public final fun getPath ()Ljava/lang/String;
 	public final fun getTimeout ()Ljava/lang/Integer;
+	public final fun getUseFetchAPI ()Z
 	public final fun setBaseUrl (Ljava/lang/String;)V
 	public final fun setBody (Ljava/lang/Object;)V
 	public final fun setCachePolicy (Lcom/mirego/trikot/http/CachePolicy;)V
 	public final fun setFollowRedirects (Z)V
 	public final fun setHeaders (Ljava/util/Map;)V
+	public final fun setKeepAlive (Z)V
 	public final fun setMethod (Lcom/mirego/trikot/http/HttpMethod;)V
 	public final fun setParameters (Ljava/util/Map;)V
 	public final fun setPath (Ljava/lang/String;)V
 	public final fun setTimeout (Ljava/lang/Integer;)V
+	public final fun setUseFetchAPI (Z)V
 }
 
 public final class com/mirego/trikot/http/connectivity/ConnectivityState : java/lang/Enum {

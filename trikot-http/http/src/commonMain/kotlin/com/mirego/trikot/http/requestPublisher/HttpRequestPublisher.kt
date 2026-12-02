@@ -90,6 +90,8 @@ abstract class HttpRequestPublisher<T>(
             it.parameters = builder.parameters
             it.cachePolicy = builder.cachePolicy
             it.followRedirects = builder.followRedirects
+            it.useFetchAPI = builder.useFetchAPI
+            it.keepAlive = builder.keepAlive
         }
     }
 }
