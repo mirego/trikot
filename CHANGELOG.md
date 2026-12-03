@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
 
+## 6.5.0
+
 ### Updates
 
 - [http] JS: opt-in Fetch API path in `WebHttpRequestFactory`. Set `RequestBuilder.useFetchAPI = true` to use `fetch()` instead of XHR. Set `RequestBuilder.keepAlive = true` (requires `useFetchAPI = true`) to forward `keepalive: true` in the Fetch `RequestInit`, allowing the request to outlive page unload (useful for bookmark/beacon pings). Default behaviour (XHR) is unchanged.
