@@ -3,11 +3,13 @@ package com.mirego.trikot.http.web
 import com.mirego.trikot.http.HttpMethod
 import com.mirego.trikot.http.HttpResponse
 import com.mirego.trikot.http.RequestBuilder
+import com.mirego.trikot.http.exception.HttpFetchKeepAliveNotAvailableException
 import com.mirego.trikot.streams.cancellable.CancellableManager
 import com.mirego.trikot.streams.reactive.subscribe
 import kotlin.js.Promise
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -161,7 +163,8 @@ class WebFetchHttpRequestTest {
         builder: RequestBuilder = defaultBuilder(),
         fetchPromise: Promise<dynamic>,
         fakeController: FakeAbortController = FakeAbortController(),
-        fakeTimer: FakeTimer = FakeTimer()
+        fakeTimer: FakeTimer = FakeTimer(),
+        keepAliveSupportChecker: KeepAliveSupportChecker = { true }
     ): Pair<WebFetchHttpRequest, MutableList<FetchCapture>> {
         val captures = mutableListOf<FetchCapture>()
         val request = WebFetchHttpRequest(
@@ -172,7 +175,8 @@ class WebFetchHttpRequestTest {
             },
             abortControllerFactory = { fakeController.factory() },
             timerScheduler = fakeTimer.scheduler,
-            timerCanceller = fakeTimer.canceller
+            timerCanceller = fakeTimer.canceller,
+            keepAliveSupportChecker = keepAliveSupportChecker
         )
         return request to captures
     }
@@ -268,6 +272,62 @@ class WebFetchHttpRequestTest {
         )
         return runAndAwait(req) { _, _ ->
             assertEquals(true, captures.first().init["keepalive"].unsafeCast<Boolean>())
+        }
+    }
+
+    @Test
+    fun keepaliveUnsupportedFailsBeforeFetchIsInvoked(): Promise<Unit> {
+        val builder = defaultBuilder().apply { keepAlive = true }
+        val (req, captures) = makeRequest(
+            builder = builder,
+            fetchPromise = Promise.resolve<dynamic>(makeFakeResponse(200, makeJsArrayBuffer())),
+            keepAliveSupportChecker = { false }
+        )
+        return runAndAwait(req) { values, errors ->
+            assertTrue(values.isEmpty())
+            assertTrue(captures.isEmpty(), "fetch must not be invoked when keepalive is known to be unsupported")
+            assertIs<HttpFetchKeepAliveNotAvailableException>(errors.firstOrNull())
+        }
+    }
+
+    @Test
+    fun keepaliveTypeErrorRejectionIsMappedToKeepaliveUnavailable(): Promise<Unit> {
+        val keepAliveError: dynamic = js("new TypeError('Failed to execute fetch: keepalive is not supported')")
+        val rejection: Promise<dynamic> = Promise { _, reject ->
+            reject(keepAliveError.unsafeCast<Throwable>())
+        }
+        val builder = defaultBuilder().apply { keepAlive = true }
+        val (req, captures) = makeRequest(
+            builder = builder,
+            fetchPromise = rejection
+        )
+
+        return runAndAwait(req) { values, errors ->
+            assertTrue(values.isEmpty())
+            assertEquals(1, captures.size)
+            assertIs<HttpFetchKeepAliveNotAvailableException>(errors.firstOrNull())
+        }
+    }
+
+    @Test
+    fun genericTypeErrorRejectionIsNotMappedToKeepaliveUnavailable(): Promise<Unit> {
+        val genericError: dynamic = js("new TypeError('Failed to fetch')")
+        val rejection: Promise<dynamic> = Promise { _, reject ->
+            reject(genericError.unsafeCast<Throwable>())
+        }
+        val builder = defaultBuilder().apply { keepAlive = true }
+        val (req, captures) = makeRequest(
+            builder = builder,
+            fetchPromise = rejection
+        )
+
+        return runAndAwait(req) { values, errors ->
+            assertTrue(values.isEmpty())
+            assertEquals(1, captures.size)
+            val error = errors.firstOrNull()
+            assertIs<JsFetchError>(error)
+            assertEquals("TypeError", error.jsName)
+            assertEquals("Failed to fetch", error.jsMessage)
         }
     }
 
