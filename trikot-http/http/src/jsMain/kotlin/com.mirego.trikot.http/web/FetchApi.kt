@@ -1,5 +1,6 @@
 package com.mirego.trikot.http.web
 
+import com.mirego.trikot.http.exception.HttpFetchKeepAliveNotAvailableException
 import kotlin.js.Promise
 
 /**
@@ -49,6 +50,28 @@ internal val defaultTimerCanceller: TimerCanceller = { timerId ->
     js("clearTimeout(timerId)")
 }
 
+/**
+ * Runtime Fetch keepalive support check.
+ *
+ * This mirrors the previous Jasper web background request capability check: if
+ * the `keepalive` property cannot be observed on a Request object, the platform
+ * is treated as unable to send Fetch keepalive requests.
+ */
+internal typealias KeepAliveSupportChecker = () -> Boolean
+
+private var cachedFetchKeepAliveSupport: Boolean? = null
+
+internal val defaultKeepAliveSupportChecker: KeepAliveSupportChecker = {
+    cachedFetchKeepAliveSupport ?: try {
+        val request: dynamic = js("new Request('file:///')")
+        request.keepalive is Boolean
+    } catch (@Suppress("SwallowedException") e: Throwable) {
+        false
+    }.also { isSupported ->
+        cachedFetchKeepAliveSupport = isSupported
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Fetch invocation
 // ---------------------------------------------------------------------------
@@ -78,8 +101,13 @@ internal fun browserFetch(
     body: Any?,
     keepAlive: Boolean,
     signal: dynamic = null,
-    fetchFn: ((String, dynamic) -> Promise<dynamic>)? = null
+    fetchFn: ((String, dynamic) -> Promise<dynamic>)? = null,
+    keepAliveSupportChecker: KeepAliveSupportChecker = defaultKeepAliveSupportChecker
 ): Promise<dynamic> {
+    if (keepAlive && !keepAliveSupportChecker()) {
+        throw HttpFetchKeepAliveNotAvailableException()
+    }
+
     val jsHeaders: dynamic = js("{}")
     for ((key, value) in headers) {
         jsHeaders[key] = value
@@ -152,6 +180,11 @@ internal class JsFetchError(
     /** The original JS dynamic value. Retained for identity and instanceof checks. */
     val jsCause: dynamic
 ) : Exception("$jsName: $jsMessage")
+
+internal fun Throwable.isKeepAliveRejection(): Boolean {
+    val jsFetchError = this as? JsFetchError ?: return false
+    return jsFetchError.jsName == "TypeError" && jsFetchError.jsMessage.contains("keepalive", ignoreCase = true)
+}
 
 /**
  * Coerce a dynamic JS error value into a [Throwable].

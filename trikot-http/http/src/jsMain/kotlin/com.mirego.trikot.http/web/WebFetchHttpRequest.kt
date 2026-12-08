@@ -3,6 +3,7 @@ package com.mirego.trikot.http.web
 import com.mirego.trikot.http.HttpRequest
 import com.mirego.trikot.http.HttpResponse
 import com.mirego.trikot.http.RequestBuilder
+import com.mirego.trikot.http.exception.HttpFetchKeepAliveNotAvailableException
 import com.mirego.trikot.streams.cancellable.CancellableManager
 import com.mirego.trikot.streams.reactive.Publishers
 import org.reactivestreams.Publisher
@@ -58,7 +59,8 @@ internal class WebFetchHttpRequest(
     internal val fetchFn: ((String, dynamic) -> Promise<dynamic>)? = null,
     private val abortControllerFactory: AbortControllerFactory = defaultAbortControllerFactory,
     private val timerScheduler: TimerScheduler = defaultTimerScheduler,
-    private val timerCanceller: TimerCanceller = defaultTimerCanceller
+    private val timerCanceller: TimerCanceller = defaultTimerCanceller,
+    private val keepAliveSupportChecker: KeepAliveSupportChecker = defaultKeepAliveSupportChecker
 ) : HttpRequest {
 
     companion object {
@@ -127,7 +129,8 @@ internal class WebFetchHttpRequest(
                 body = requestBuilder.body,
                 keepAlive = requestBuilder.keepAlive,
                 signal = signal,
-                fetchFn = fetchFn
+                fetchFn = fetchFn,
+                keepAliveSupportChecker = keepAliveSupportChecker
             )
 
             // Chain: fetch resolves → arrayBuffer → build response → publish.
@@ -152,7 +155,14 @@ internal class WebFetchHttpRequest(
                     }
                 }
                 .catch { error: dynamic ->
-                    terminalError(dynamicToThrowable(error))
+                    val throwable = dynamicToThrowable(error)
+                    terminalError(
+                        if (requestBuilder.keepAlive && throwable.isKeepAliveRejection()) {
+                            HttpFetchKeepAliveNotAvailableException()
+                        } else {
+                            throwable
+                        }
+                    )
                 }
         } catch (error: Throwable) {
             // Synchronous setup failures (e.g. buildUrl throws) — cleanup already in a
