@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
 
+## 6.5.1
+
+### Fixes
+
+- [http] JS: expose a specific keepalive-unavailable error when Fetch keepalive is not supported or is rejected by the browser, allowing callers to fallback to a standard request without retrying the same unsupported keepalive request.
+
 ## 6.5.0
 
 ### Updates
