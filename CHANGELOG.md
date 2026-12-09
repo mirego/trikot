@@ -6,6 +6,58 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
 
+### Breaking Changes
+
+- Requires Kotlin 2.4+ (2.4.21 is used to build this release). Consumers still on an older Kotlin cannot read the
+  metadata of these artifacts and must upgrade first.
+- [compose, compose-flow, compose-tv-flow] The Compose compiler now mangles the generated
+  `ComposableSingletons` lambda accessors with the full module name (`getLambda$…$com_mirego_trikot_compose_release`
+  instead of `getLambda$…$compose_release`). These accessors are compiler output and were never meant to be called.
+
+### Updates
+
+- Kotlin 2.4.21, KSP 2.3.12, Android Gradle Plugin 8.13.2, kotlinx-atomicfu 0.33.0, kotlin-compile-testing
+  (`dev.zacsweers.kctfork`) 0.14.0.
+- [viewmodels-declarative-flow] New additive API `VMDViewModelImpl.vmdPropertySnapshot()`: the current value of every
+  property declared in `propertyMapping`, keyed by property name. It lets tooling read a view model without a
+  generated node.
+- [viewmodels-declarative] New additive API `VMDViewModelImpl.vmdPropertySnapshot()`, the publisher counterpart of the
+  flow one: current value of every property in `propertyMapping`, for tooling that reads view models without a
+  generated node.
+- [viewmodels-declarative-flow] `viewModelFocusResolver()` (Android, in the `trikot-endoscope/vmd-flow` adapter) and
+  a `#if ENDOSCOPE` Swift extension of `ViewModelViewController` let apps with platform-driven navigation feed
+  Endoscope's focus registry: Activity/Fragment hosts resolve to their controller's view model, SwiftUI hosts notify
+  on appear/disappear with a native `back`. No screen has to change — the app calls two one-line hooks at most.
+- [endoscope] New `trikot-endoscope/viewmodels` module, published as
+  `com.mirego.trikot:endoscope-viewmodels`, for the legacy `trikot-viewmodels` components
+  (`LabelViewModel`, `ButtonViewModel`, `InputTextViewModel`, `ToggleSwitchViewModel`, `ListViewModel`,
+  `PickerViewModel`, `SliderViewModel`, `ImageViewModel`). Register it with
+  `Endoscope.installTrikotViewModels()`.
+  The legacy API exposes every property as a `Publisher`, so the adapter reads them with
+  `Publisher<T>.endoscopeCurrentValue()`: a synchronous, immediately cancelled subscription. A publisher that only
+  emits later yields `{"$c":"stream"}` instead of blocking the main dispatcher. `PropertyFactory.never()` means "not
+  bound", not `false`: an action is only gated by an explicit `enabled`/`hidden` value, so an unbound control stays
+  usable.
+- [endoscope] New `trikot-endoscope/vmd-streams` module, published as
+  `com.mirego.trikot:endoscope-vmd-streams`. Same components and actions as `endoscope-vmd-flow`, for the publisher
+  variant of `viewmodels-declarative`. Register it with `Endoscope.installTrikotVmdStreams()`.
+  An application must depend on **either** `endoscope-vmd-streams` or `endoscope-vmd-flow`, never both: they describe
+  two artifacts that declare the same `com.mirego.trikot.viewmodels.declarative` packages. On JVM and Android,
+  `installTrikotVmdStreams()` fails fast when the loaded artifact is the flow one.
+- [endoscope] New `trikot-endoscope/vmd-flow` module, published as `com.mirego.trikot:endoscope-vmd-flow`. It encodes
+  the VMD flow components (button, text field, toggle, picker, list, text, image, loading, progress, HTML text) and
+  their interactions for Endoscope, plus a property-snapshot fallback for any other `VMDViewModelImpl`. Register it
+  with `Endoscope.installTrikotVmdFlow()`. Its Android variant requires `compileSdk` 36, like `endoscope-core`.
+- [swift-extensions] `trikotSwiftExtensions` is now a binary Gradle plugin built with `kotlin("jvm")` instead of
+  `kotlin-dsl`, so it no longer depends on the Gradle-embedded Kotlin language version.
+- Kotlin 2.4 builds some all-default-parameter constructors to a no-arg constructor: `KtorHttpRequestFactory()` and
+  `ExponentialBackoffPolicy()` are now also available without arguments.
+
+### Fixes
+
+- [bluetooth, analytics, viewmodels, compose-flow] Replace `Iterable.forEach` calls in Android sources with plain
+  loops. Kotlin 2.4 compiles these calls to `java.lang.Iterable#forEach`, which requires API 24 while `minSdk` is 21.
+
 ## 6.5.1
 
 ### Fixes

@@ -26,7 +26,7 @@ class FlowVMDCodeGeneratorTest {
         KotlinCompilation().apply {
             sources = kotlinSource.toList()
             inheritClassPath = true
-            configureKsp(useKsp2 = true) {
+            configureKsp {
                 symbolProcessorProviders.addAll(listOf(BuilderProcessorProvider()))
             }
             compile()

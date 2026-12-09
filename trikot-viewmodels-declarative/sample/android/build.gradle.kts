@@ -41,13 +41,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        freeCompilerArgs = freeCompilerArgs +
-            listOf(
-                "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api"
-            )
-    }
-
     sourceSets {
         getByName("main") {
             resources.srcDir("../common/src/commonMain/resources/")
@@ -77,4 +70,10 @@ dependencies {
 
 configurations.all {
     exclude(group = "org.reactivestreams")
+}
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-opt-in=androidx.compose.material3.ExperimentalMaterial3Api")
+    }
 }

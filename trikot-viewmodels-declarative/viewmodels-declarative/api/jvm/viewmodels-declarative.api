@@ -31,6 +31,7 @@ public final class com/mirego/trikot/viewmodels/declarative/animation/VMDAnimati
 }
 
 public final class com/mirego/trikot/viewmodels/declarative/animation/VMDAnimation$Tween : com/mirego/trikot/viewmodels/declarative/animation/VMDAnimation {
+	public fun <init> ()V
 	public synthetic fun <init> (JJLcom/mirego/trikot/viewmodels/declarative/animation/VMDAnimationEasing;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (JJLcom/mirego/trikot/viewmodels/declarative/animation/VMDAnimationEasing;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-UwyO8pc ()J
@@ -780,6 +781,7 @@ public class com/mirego/trikot/viewmodels/declarative/viewmodel/VMDViewModelImpl
 	public fun setHidden (Z)V
 	protected final fun updateAnimatedPropertyPublisher (Lkotlin/reflect/KProperty;Lcom/mirego/trikot/streams/cancellable/CancellableManager;Lorg/reactivestreams/Publisher;)V
 	protected final fun updatePropertyPublisher (Lkotlin/reflect/KProperty;Lcom/mirego/trikot/streams/cancellable/CancellableManager;Lorg/reactivestreams/Publisher;)V
+	public final fun vmdPropertySnapshot ()Ljava/util/Map;
 	public fun willChange (Lkotlin/reflect/KProperty;Ljava/lang/Object;Ljava/lang/Object;)V
 }
 

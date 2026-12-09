@@ -18,7 +18,9 @@ fun VMDTextStyleResource.textStyle(): TextStyle? =
 @Composable
 fun VMDTextViewModel.toAnnotatedString() = buildAnnotatedString {
     append(text)
-    spans.forEach { addSpanStyle(it) }
+    for (span in spans) {
+        addSpanStyle(span)
+    }
 }
 
 @Composable

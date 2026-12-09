@@ -1,0 +1,8 @@
+public final class com/mirego/trikot/endoscope/vmdflow/ViewModelFocusResolverKt {
+	public static final fun viewModelFocusResolver ()Lkotlin/jvm/functions/Function1;
+}
+
+public final class com/mirego/trikot/endoscope/vmdflow/VmdFlowEndoscopeKt {
+	public static final fun installTrikotVmdFlow (Lcom/mirego/endoscope/Endoscope;)V
+}
+

@@ -88,10 +88,9 @@ android {
     }
 }
 
-project.afterEvaluate {
-    tasks
-        .filter { task -> (task.name.startsWith("compile") && task.name.contains("Kotlin")) || task.name.contains("KtlintCheckOver") }
-        .forEach { task ->
-            task.dependsOn(tasks.withType<com.mirego.kword.KWordGenerate>())
-        }
-}
+tasks
+    .matching { task ->
+        (task.name.startsWith("compile") && task.name.contains("Kotlin")) || task.name.contains("KtlintCheckOver")
+    }.configureEach {
+        dependsOn(tasks.withType<com.mirego.kword.KWordGenerate>())
+    }

@@ -65,6 +65,9 @@ open class VMDViewModelImpl(override val coroutineScope: CoroutineScope) : VMDVi
         )
     }
 
+    fun vmdPropertySnapshot(): Map<String, Any?> =
+        propertyMapping.mapValues { (_, property) -> property.currentValue }
+
     @Suppress("UNCHECKED_CAST")
     protected fun <V> updateProperty(
         property: KProperty<V>,

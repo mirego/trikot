@@ -55,15 +55,15 @@ public final class com/mirego/trikot/viewmodels/declarative/compose/extensions/V
 public final class com/mirego/trikot/viewmodels/declarative/compose/viewmodel/ComposableSingletons$VMDCheckboxKt {
 	public static final field INSTANCE Lcom/mirego/trikot/viewmodels/declarative/compose/viewmodel/ComposableSingletons$VMDCheckboxKt;
 	public fun <init> ()V
-	public final fun getLambda$-1947583813$compose_flow_release ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$-49991072$compose_flow_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-1947583813$com_mirego_trikot_compose_flow_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-49991072$com_mirego_trikot_compose_flow_release ()Lkotlin/jvm/functions/Function4;
 }
 
 public final class com/mirego/trikot/viewmodels/declarative/compose/viewmodel/ComposableSingletons$VMDSwitchKt {
 	public static final field INSTANCE Lcom/mirego/trikot/viewmodels/declarative/compose/viewmodel/ComposableSingletons$VMDSwitchKt;
 	public fun <init> ()V
-	public final fun getLambda$1978431838$compose_flow_release ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$980531798$compose_flow_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$1978431838$com_mirego_trikot_compose_flow_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$980531798$com_mirego_trikot_compose_flow_release ()Lkotlin/jvm/functions/Function4;
 }
 
 public final class com/mirego/trikot/viewmodels/declarative/compose/viewmodel/PlaceholderState : java/lang/Enum {
@@ -160,15 +160,15 @@ public final class com/mirego/trikot/viewmodels/declarative/compose/viewmodel/VM
 public final class com/mirego/trikot/viewmodels/declarative/compose/viewmodel/material3/ComposableSingletons$VMDCheckboxKt {
 	public static final field INSTANCE Lcom/mirego/trikot/viewmodels/declarative/compose/viewmodel/material3/ComposableSingletons$VMDCheckboxKt;
 	public fun <init> ()V
-	public final fun getLambda$107848222$compose_flow_release ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$234108089$compose_flow_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$107848222$com_mirego_trikot_compose_flow_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$234108089$com_mirego_trikot_compose_flow_release ()Lkotlin/jvm/functions/Function4;
 }
 
 public final class com/mirego/trikot/viewmodels/declarative/compose/viewmodel/material3/ComposableSingletons$VMDSwitchKt {
 	public static final field INSTANCE Lcom/mirego/trikot/viewmodels/declarative/compose/viewmodel/material3/ComposableSingletons$VMDSwitchKt;
 	public fun <init> ()V
-	public final fun getLambda$-16451108$compose_flow_release ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$193422548$compose_flow_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-16451108$com_mirego_trikot_compose_flow_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$193422548$com_mirego_trikot_compose_flow_release ()Lkotlin/jvm/functions/Function4;
 }
 
 public final class com/mirego/trikot/viewmodels/declarative/compose/viewmodel/material3/VMDBasicTextFieldKt {
