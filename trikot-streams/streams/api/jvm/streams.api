@@ -271,6 +271,10 @@ public final class com/mirego/trikot/streams/reactive/PublishersKt {
 	public static final fun just (Ljava/lang/Object;)Lorg/reactivestreams/Publisher;
 }
 
+public abstract interface class com/mirego/trikot/streams/reactive/ReadablePublisher : org/reactivestreams/Publisher {
+	public abstract fun getCurrentValue ()Ljava/lang/Object;
+}
+
 public class com/mirego/trikot/streams/reactive/RefreshablePublisher : com/mirego/trikot/streams/reactive/BehaviorSubjectImpl {
 	public fun <init> (Lkotlin/jvm/functions/Function2;Ljava/lang/Object;Lcom/mirego/trikot/foundation/concurrent/dispatchQueue/SynchronousSerialQueue;)V
 	public synthetic fun <init> (Lkotlin/jvm/functions/Function2;Ljava/lang/Object;Lcom/mirego/trikot/foundation/concurrent/dispatchQueue/SynchronousSerialQueue;ILkotlin/jvm/internal/DefaultConstructorMarker;)V

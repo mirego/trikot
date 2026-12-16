@@ -4,6 +4,7 @@ import com.mirego.endoscope.EncodeScope
 import com.mirego.endoscope.EncoderRegistry
 import com.mirego.endoscope.EndoscopeNode
 import com.mirego.endoscope.EndoscopeRuntime
+import com.mirego.trikot.streams.reactive.ColdPublisher
 import com.mirego.trikot.streams.reactive.Publishers
 import com.mirego.trikot.viewmodels.mutable.MutableButtonViewModel
 import com.mirego.trikot.viewmodels.mutable.MutableInputTextViewModel
@@ -15,8 +16,13 @@ import com.mirego.trikot.viewmodels.mutable.MutablePickerViewModel
 import com.mirego.trikot.viewmodels.mutable.MutableSliderViewModel
 import com.mirego.trikot.viewmodels.mutable.MutableToggleSwitchViewModel
 import com.mirego.trikot.viewmodels.properties.InputTextEditorAction
+import com.mirego.trikot.viewmodels.properties.InputTextType
 import com.mirego.trikot.viewmodels.properties.ViewModelAction
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.reactive.asPublisher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -84,7 +90,7 @@ class LegacyViewModelEncoderTest {
             val harness = Harness(screenOf("label" to label))
             val encoded = harness.state().obj("label")
             assertEquals("text", encoded.type())
-            assertEquals("", encoded.str("text"))
+            assertEquals("stream", encoded.obj("text").type())
         }
 
     @Test
@@ -174,7 +180,7 @@ class LegacyViewModelEncoderTest {
             val encoded = harness.state().obj("cabin")
             assertEquals("picker", encoded.type())
             assertEquals(0, encoded.int("selectedIndex"))
-            assertEquals("Économie", encoded.obj("items").obj("economy").str("displayName"))
+            assertEquals("Économie", encoded.getValue("items").jsonArray.first().jsonObject.str("displayName"))
 
             harness.perform("cabin.select", buildJsonObject { put("index", 1) })
             assertEquals(1, harness.state().obj("cabin").int("selectedIndex"))
@@ -195,11 +201,102 @@ class LegacyViewModelEncoderTest {
             val list = MutableListViewModel<MutableListItemViewModel>().apply { elements = Publishers.just(listOf(first)) }
             val harness = Harness(screenOf("trips" to list))
 
-            val elements = harness.state().obj("trips").obj("elements")
-            assertTrue("paris" in elements.keys, "$elements")
+            val elements = harness.state().obj("trips").getValue("elements").jsonArray
+            assertEquals("paris", elements.single().jsonObject.str("identifier"))
 
             harness.perform("trips.elements[paris].tap")
             assertEquals(1, taps)
+        }
+
+    @Test
+    fun flowSnapshotsReadOnlyPreviouslyAvailableValues() {
+        val state = MutableStateFlow(1)
+        val publisher = state.asPublisher()
+        assertEquals(PublisherSnapshot.Value(1), publisher.endoscopeCurrentValue())
+        state.value = 2
+        assertEquals(PublisherSnapshot.Value(2), publisher.endoscopeCurrentValue())
+        assertEquals(0, state.subscriptionCount.value)
+        val shared = MutableSharedFlow<Int>(replay = 2)
+        assertEquals(PublisherSnapshot.Stream, shared.asPublisher().endoscopeCurrentValue())
+        shared.tryEmit(3)
+        shared.tryEmit(4)
+        assertEquals(PublisherSnapshot.Value(4), shared.asPublisher().endoscopeCurrentValue())
+        assertEquals(0, shared.subscriptionCount.value)
+        val cold = flow<Int> { error("must not collect") }
+        assertEquals(PublisherSnapshot.Stream, cold.asPublisher().endoscopeCurrentValue())
+    }
+
+    @Test
+    fun inspectionNeverStartsWork() {
+        var starts = 0
+        val cold = ColdPublisher { starts++; Publishers.just("unexpected") }
+        repeat(1000) { assertEquals(PublisherSnapshot.Stream, cold.endoscopeCurrentValue()) }
+        assertEquals(0, starts)
+        assertEquals(PublisherSnapshot.Value(null), Publishers.just<String?>(null).endoscopeCurrentValue())
+        assertEquals(PublisherSnapshot.Value(3), Publishers.justMany(1, 2, 3).endoscopeCurrentValue())
+        assertEquals(PublisherSnapshot.Stream, Publishers.error<Int>(Exception()).endoscopeCurrentValue())
+    }
+
+    @Test
+    fun passwordIsWritableButNeverEchoed() =
+        runTest {
+            val field = MutableInputTextViewModel().apply { inputType = Publishers.just(InputTextType.PASSWORD) }
+            val harness = Harness(screenOf("field" to field))
+            harness.perform("field.setText", buildJsonObject { put("text", "secret") })
+            assertEquals("secret", field.userInput.value)
+            assertEquals("<redacted>", harness.state().obj("field").str("text"))
+        }
+
+    @Test
+    fun unknownToggleDoesNotFlipAndLabelsCanTap() =
+        runTest {
+            var calls = 0
+            val toggle = MutableToggleSwitchViewModel().apply {
+                checked = Publishers.publishSubject()
+                toggleSwitchAction = Publishers.just(ViewModelAction { calls++ })
+            }
+            val label = MutableLabelViewModel().apply { action = Publishers.just(ViewModelAction { calls++ }) }
+            val harness = Harness(screenOf("toggle" to toggle, "label" to label))
+            assertEquals("unknownState", harness.perform("toggle.setOn", buildJsonObject { put("on", true) }).str("reason"))
+            assertEquals(0, calls)
+            harness.perform("label.tap")
+            assertEquals(1, calls)
+        }
+
+    @Test
+    fun invalidSelectionsAreIgnoredAndOrderIsPreserved() =
+        runTest {
+            val picker = MutablePickerViewModel<String>().apply {
+                elements = Publishers.just(listOf(item("z", "Z"), item("a", "A")))
+            }
+            val slider = MutableSliderViewModel(1, 5, 3)
+            val harness = Harness(screenOf("picker" to picker, "slider" to slider))
+            for (index in listOf(-1, 2)) {
+                assertEquals("indexOutOfBounds", harness.perform("picker.select", buildJsonObject { put("index", index) }).str("reason"))
+            }
+            assertEquals("outOfRange", harness.perform("slider.setValue", buildJsonObject { put("value", 6) }).str("reason"))
+            assertEquals(3, harness.state().obj("slider").int("value"))
+            val items = harness.state().obj("picker").getValue("items").jsonArray
+            assertEquals(listOf("z", "a"), items.map { it.jsonObject.str("identifier") })
+            assertFalse("value" in items.first().jsonObject)
+            assertEquals(2, harness.limited(0).obj("picker").obj("items").int("total"))
+        }
+
+    @Test
+    fun listsRespectVisibilityLimitsAndDuplicateIds() =
+        runTest {
+            val row = MutableListItemViewModel().apply {
+                comparableId = "a]b"
+                action = Publishers.just(ViewModelAction { error("unreachable") })
+            }
+            val list = MutableListViewModel<MutableListItemViewModel>().apply { elements = Publishers.just(listOf(row, row)) }
+            val harness = Harness(screenOf("list" to list))
+            assertEquals(2, harness.limited(1).obj("list").obj("elements").int("total"))
+            assertTrue(harness.names().isEmpty())
+            list.elements = Publishers.just(listOf(row))
+            assertEquals(listOf("list.elements[a%5Db].tap"), harness.names())
+            list.hidden = Publishers.just(true)
+            assertTrue(harness.names().isEmpty())
         }
 
     private fun item(
@@ -222,6 +319,10 @@ class LegacyViewModelEncoderTest {
         private val runtime = EndoscopeRuntime({ node }, Dispatchers.Unconfined, encoders = encoders)
 
         suspend fun state(): JsonObject = call("ls").obj("state")
+
+        suspend fun limited(limit: Int) = call("ls", buildJsonObject { put("maxListItems", limit) }).obj("state")
+
+        suspend fun names() = call("ls").getValue("actions").jsonArray.map { it.jsonObject.str("name") }
 
         suspend fun action(name: String): JsonObject {
             val actions = call("ls").getValue("actions").jsonArray

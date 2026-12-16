@@ -30,6 +30,7 @@
 | [trikot.bluetooth](./trikot-bluetooth)                                             | Android and iOS bluetooth.                                          |
 | [trikot.kword](./trikot-kword)                                                     | i18N with code generation for string keys.                          |
 | [trikot.viewmodels](./trikot-viewmodels)                                           | ViewModels for imperative frameworks (Android views and UIKit).     |
+| [trikot.endoscope](./trikot-endoscope)                                            | Debug-only Endoscope adapters for legacy and declarative ViewModels. |
 | [trikot.viewmodels.declarative](./trikot-viewmodels-declarative)                   | ViewModels for declarative framework (Jetpack compose and SwiftUI). |
 | [trikot.viewmodels.declarative-flow](./trikot-viewmodels-declarative-flow)         | ViewModels for declarative framework (Jetpack compose and SwiftUI). |
 | [trikot.viewmodels.declarative-compiler](./trikot-viewmodels-declarative-compiler) | Gradle plugin to generate declarative Viewmodels boilerplate code.  |

@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Kotlin 2.4.21, KSP 2.3.12, Android Gradle Plugin 8.13.2, kotlinx-atomicfu 0.33.0, kotlin-compile-testing
   (`dev.zacsweers.kctfork`) 0.14.0.
+- [streams] New optional `ReadablePublisher<T>` contract for inspecting an already available value without subscribing.
+  The coroutines bridge exposes the current StateFlow value or the last SharedFlow replay, never starting a collector.
 - [viewmodels-declarative-flow] New additive API `VMDViewModelImpl.vmdPropertySnapshot()`: the current value of every
   property declared in `propertyMapping`, keyed by property name. It lets tooling read a view model without a
   generated node.
@@ -33,11 +35,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   (`LabelViewModel`, `ButtonViewModel`, `InputTextViewModel`, `ToggleSwitchViewModel`, `ListViewModel`,
   `PickerViewModel`, `SliderViewModel`, `ImageViewModel`). Register it with
   `Endoscope.installTrikotViewModels()`.
-  The legacy API exposes every property as a `Publisher`, so the adapter reads them with
-  `Publisher<T>.endoscopeCurrentValue()`: a synchronous, immediately cancelled subscription. A publisher that only
-  emits later yields `{"$c":"stream"}` instead of blocking the main dispatcher. `PropertyFactory.never()` means "not
-  bound", not `false`: an action is only gated by an explicit `enabled`/`hidden` value, so an unbound control stays
-  usable.
+  `Publisher<T>.endoscopeCurrentValue()` reads stored values without subscribing. Unknown streams produce
+  `{"$c":"stream"}`. Unbound visibility and availability retain their UI defaults. Legacy lists and pickers
+  now return ordered arrays instead of objects keyed by ID. See the [adapter contract](trikot-endoscope/README.md)
+  for migration, sensitive fields, limits and action paths.
 - [endoscope] New `trikot-endoscope/vmd-streams` module, published as
   `com.mirego.trikot:endoscope-vmd-streams`. Same components and actions as `endoscope-vmd-flow`, for the publisher
   variant of `viewmodels-declarative`. Register it with `Endoscope.installTrikotVmdStreams()`.

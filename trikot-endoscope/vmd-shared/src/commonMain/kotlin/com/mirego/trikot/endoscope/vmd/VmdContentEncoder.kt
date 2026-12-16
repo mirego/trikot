@@ -1,4 +1,4 @@
-package com.mirego.trikot.endoscope.vmdstreams
+package com.mirego.trikot.endoscope.vmd
 
 import com.mirego.endoscope.EncodeScope
 import com.mirego.endoscope.EndoscopeEncoder
@@ -14,14 +14,14 @@ import com.mirego.trikot.viewmodels.declarative.content.VMDTextPairContent
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.put
 
-internal object VmdStreamContentEncoder : EndoscopeEncoder {
+internal object VmdContentEncoder : EndoscopeEncoder {
     override fun canEncode(value: Any): Boolean = value is VMDContent
 
     override fun encode(
         value: Any,
         scope: EncodeScope,
     ): JsonElement =
-        when (value) {
+        variantState(value) ?: when (value) {
             is VMDNoContent -> component("noContent") {}
             is VMDTextContent -> component("textContent") { put("text", value.text) }
             is VMDTextPairContent ->

@@ -1,4 +1,4 @@
-package com.mirego.trikot.endoscope.vmdstreams
+package com.mirego.trikot.endoscope.vmd
 
 import com.mirego.trikot.viewmodels.declarative.content.VMDContent
 import com.mirego.trikot.viewmodels.declarative.content.VMDTextContent
@@ -46,7 +46,7 @@ internal fun JsonObjectBuilder.putImage(image: VMDImageDescriptor) {
     when (image) {
         is VMDImageDescriptor.Local -> put("resource", imageResourceName(image.imageResource))
         is VMDImageDescriptor.Remote -> {
-            image.url?.let { put("url", it) }
+            image.url?.let { put("url", it.substringBefore('?').substringBefore('#')) }
             put("placeholderResource", imageResourceName(image.placeholderImageResource))
         }
     }
@@ -66,7 +66,12 @@ internal fun truncated(
         }
     }
 
+internal fun streamMarker(): JsonObject = component("stream") {}
+
 internal fun elementSegment(
     prefix: String,
-    identifier: String?,
-): String = "$prefix[${identifier ?: "?"}]"
+    identifier: String,
+): String {
+    val escaped = identifier.replace("%", "%25").replace("[", "%5B").replace("]", "%5D").replace(".", "%2E")
+    return "$prefix[$escaped]"
+}

@@ -18,14 +18,19 @@ Swift cannot override `viewDidAppear` in an extension, so the app's controller c
 ```swift
 open override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
-    endoscopeDidAppear()          // publishes this screen's view model as the focused node
+    #if ENDOSCOPE
+    endoscopeDidAppear(EndoscopeIos.shared.focus().didAppear)
+    #endif
 }
 
 open override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
-    endoscopeDidDisappear()       // removes it from the registry
+    #if ENDOSCOPE
+    endoscopeDidDisappear(EndoscopeIos.shared.focus().didDisappear)
+    #endif
 }
 ```
 
-`back` is the native gesture (pop when pushed, dismiss when presented). On Android the equivalent is
+Here `EndoscopeIos` is the app’s debug-only Kotlin bridge. Pass your registry’s bound methods instead if you export it directly.
+A non-modal root has no back action. Pushed controllers pop and dismissible presentations dismiss. On Android the equivalent is
 `viewModelFocusResolver()` from `trikot-endoscope/vmd-flow`, passed to `EndoscopeActivityTracker`.

@@ -59,7 +59,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("androidx.test:core:1.4.1-alpha03")
     testImplementation("androidx.test.ext:junit:1.1.3")
-    testImplementation("org.robolectric:robolectric:4.9.2")
+    testImplementation("org.robolectric:robolectric:${Versions.ROBOLECTRIC}")
     testImplementation("androidx.fragment:fragment-testing:1.4.0")
 }
 

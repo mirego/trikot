@@ -7,55 +7,22 @@ plugins {
 group = "com.mirego.trikot"
 
 kotlin {
-    configureKmmTargets(js = false, tvos = true, watchos = false, macosx = false)
-
+    configureEndoscope(tvos = true)
     sourceSets {
         val commonMain by getting {
             dependencies {
                 api(project(Project.TRIKOT_VIEWMODELS))
-                api("com.mirego.endoscope:endoscope-core:${Versions.ENDOSCOPE}")
                 implementation(project(Project.TRIKOT_STREAMS))
-                implementation("com.mirego.endoscope:endoscope-schema:${Versions.ENDOSCOPE}")
             }
         }
-
         val commonTest by getting {
             dependencies {
-                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:${Versions.KOTLINX_COROUTINES}")
-                implementation("org.jetbrains.kotlin:kotlin-test-common")
-                implementation("org.jetbrains.kotlin:kotlin-test-annotations-common")
-            }
-        }
-
-        val jvmTest by getting {
-            dependencies {
-                implementation("org.jetbrains.kotlin:kotlin-test")
-                implementation("org.jetbrains.kotlin:kotlin-test-junit")
+                implementation(project(":trikot-streams:coroutines-interop"))
             }
         }
     }
 }
 
 android {
-    namespace = "com.mirego.trikot.endoscope.viewmodels"
-    defaultConfig {
-        compileSdk = Versions.Android.ENDOSCOPE_COMPILE_SDK
-        minSdk = Versions.Android.MIN_SDK
-    }
-
-    buildFeatures {
-        buildConfig = false
-    }
-    compileOptions {
-        sourceCompatibility(JavaVersion.VERSION_17)
-        targetCompatibility(JavaVersion.VERSION_17)
-    }
-}
-
-tasks.withType<Test>().configureEach {
-    javaLauncher.set(
-        javaToolchains.launcherFor {
-            languageVersion.set(JavaLanguageVersion.of(21))
-        },
-    )
+    configureEndoscopeAndroid("viewmodels")
 }

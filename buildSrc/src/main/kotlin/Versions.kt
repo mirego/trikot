@@ -19,6 +19,7 @@ object Versions {
     const val ACCOMPANIST = "0.34.0"
     const val KOTLIN_COMPILE_TESTING = "0.14.0"
     const val ENDOSCOPE = "0.1.0"
+    const val ROBOLECTRIC = "4.16.1"
 
     object Android {
         const val TARGET_SDK = 35
