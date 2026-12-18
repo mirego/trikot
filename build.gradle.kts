@@ -96,8 +96,9 @@ tasks {
         destinationFile.set(file("${rootDir}/gradle.properties"))
         properties(java.util.Properties().apply { load(destinationFile.asFile.get().reader()) }.mapKeys { it.key.toString() })
         val gitCommits = "git rev-list --count HEAD".runCommand(workingDir = rootDir)
-        val originalVersion = project.version.toString().replace("-dev\\w+".toRegex(), "").replace("-SNAPSHOT", "")
-        property("version", "$originalVersion-dev$gitCommits")
+        val originalVersion = project.version.toString().replace("-(dev|${ReleaseChannel.EXPERIMENTAL_QUALIFIER})\\w+".toRegex(), "").replace("-SNAPSHOT", "")
+        val qualifier = if (ReleaseChannel.isExperimental(rootDir)) ReleaseChannel.EXPERIMENTAL_QUALIFIER else "dev"
+        property("version", "$originalVersion-$qualifier$gitCommits")
     }
     val tagVersion by registering(TagVersionTask::class)
 }
