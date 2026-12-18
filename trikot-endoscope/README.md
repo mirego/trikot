@@ -2,11 +2,11 @@
 
 Add the adapter to a debug-only source set, not to the release dependency graph. Use the same Trikot version as the rest of the application. These adapters use Endoscope 0.1.0, Kotlin 2.4 and Android compile SDK 36. Android host tests require JDK 21; keep JDK 17 available for the Trikot toolchain.
 
-| Artifact in com.mirego.trikot | Installation on Endoscope | Targets |
-| --- | --- | --- |
-| `endoscope-vmd-flow` | `installTrikotVmdFlow()` | Android, JVM, iOS |
-| `endoscope-vmd-streams` | `installTrikotVmdStreams()` | Android, JVM, iOS |
-| `endoscope-viewmodels` | `installTrikotViewModels()` | Android, JVM, iOS, tvOS |
+| Artifact in com.mirego.trikot | Installation on Endoscope   | Targets                 |
+| ----------------------------- | --------------------------- | ----------------------- |
+| `endoscope-vmd-flow`          | `installTrikotVmdFlow()`    | Android, JVM, iOS       |
+| `endoscope-vmd-streams`       | `installTrikotVmdStreams()` | Android, JVM, iOS       |
+| `endoscope-viewmodels`        | `installTrikotViewModels()` | Android, JVM, iOS, tvOS |
 
 Use **only one** VMD variant, including transitive dependencies. The two underlying Trikot libraries define the same classes. The Streams installer checks the loaded interface on JVM and Android. Do not rely on Gradle to reject mixed variants. Legacy can coexist with either. The two VMD builds compile the same internal sources and test contract against their respective implementations.
 
