@@ -54,7 +54,7 @@ fun SnackbarShowcaseView(snackbarShowcaseViewModel: SnackbarShowcaseViewModel) {
                 .padding(paddingValues)
                 .verticalScroll(state = rememberScrollState())
         ) {
-            viewModel.buttons.forEach { button ->
+            for (button in viewModel.buttons) {
                 VMDButton(
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp),
                     viewModel = button

@@ -27,6 +27,9 @@ abstract class VMDFlowProperty<V>(
     private val internalValueStateFlow = MutableStateFlow(ValueContainer(initialValue))
     val internalFlow = internalValueStateFlow.map { it.value }
 
+    internal val currentValue: V
+        get() = internalValueStateFlow.value.value
+
     init {
         this.listener = listener
     }

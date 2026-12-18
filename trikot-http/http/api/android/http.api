@@ -204,6 +204,7 @@ public final class com/mirego/trikot/http/android/AndroidHttpLogger : io/ktor/cl
 }
 
 public final class com/mirego/trikot/http/android/requestFactory/KtorHttpRequestFactory : com/mirego/trikot/http/HttpRequestFactory {
+	public fun <init> ()V
 	public synthetic fun <init> (Lio/ktor/client/plugins/logging/LogLevel;Lio/ktor/client/plugins/logging/Logger;Lio/ktor/client/HttpClient;JJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Lio/ktor/client/plugins/logging/LogLevel;Lio/ktor/client/plugins/logging/Logger;Lio/ktor/client/HttpClient;JJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun request (Lcom/mirego/trikot/http/RequestBuilder;)Lcom/mirego/trikot/http/HttpRequest;

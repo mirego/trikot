@@ -7,6 +7,7 @@
 package kotlinx.coroutines.reactive
 
 /* ktlint-disable no-wildcard-imports */
+import com.mirego.trikot.streams.reactive.ReadablePublisher
 import kotlinx.atomicfu.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.*
@@ -173,7 +174,14 @@ private class ReactiveSubscriber<T : Any>(
 private class FlowAsPublisher<T : Any>(
     private val flow: Flow<T>,
     private val context: CoroutineContext
-) : Publisher<T> {
+) : ReadablePublisher<T> {
+    override val currentValue: T?
+        get() = when (flow) {
+            is StateFlow<T> -> flow.value
+            is SharedFlow<T> -> flow.replayCache.lastOrNull()
+            else -> null
+        }
+
     override fun subscribe(s: Subscriber<in T>) {
         s.onSubscribe(FlowSubscription(flow, s, context))
     }

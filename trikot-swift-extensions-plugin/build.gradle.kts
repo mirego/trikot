@@ -1,5 +1,5 @@
 plugins {
-    `kotlin-dsl`
+    kotlin("jvm")
     `java-gradle-plugin`
     id("mirego.publish")
 }
@@ -13,6 +13,10 @@ gradlePlugin {
             implementationClass = "com.mirego.trikot.swiftextensions.TrikotSwiftExtensionsPlugin"
         }
     }
+}
+
+dependencies {
+    implementation(gradleApi())
 }
 
 data class SwiftModule(val key: String, val sourcePath: String, val isSubmodule: Boolean)

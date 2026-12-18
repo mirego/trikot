@@ -1,0 +1,29 @@
+public final class com/mirego/trikot/endoscope/viewmodels/LegacyViewModelEncoderKt {
+	public static final fun installTrikotViewModels (Lcom/mirego/endoscope/Endoscope;)V
+}
+
+public abstract interface class com/mirego/trikot/endoscope/viewmodels/PublisherSnapshot {
+}
+
+public final class com/mirego/trikot/endoscope/viewmodels/PublisherSnapshot$Stream : com/mirego/trikot/endoscope/viewmodels/PublisherSnapshot {
+	public static final field INSTANCE Lcom/mirego/trikot/endoscope/viewmodels/PublisherSnapshot$Stream;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/mirego/trikot/endoscope/viewmodels/PublisherSnapshot$Value : com/mirego/trikot/endoscope/viewmodels/PublisherSnapshot {
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;)Lcom/mirego/trikot/endoscope/viewmodels/PublisherSnapshot$Value;
+	public static synthetic fun copy$default (Lcom/mirego/trikot/endoscope/viewmodels/PublisherSnapshot$Value;Ljava/lang/Object;ILjava/lang/Object;)Lcom/mirego/trikot/endoscope/viewmodels/PublisherSnapshot$Value;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/mirego/trikot/endoscope/viewmodels/PublisherSnapshotKt {
+	public static final fun endoscopeCurrentValue (Lorg/reactivestreams/Publisher;)Lcom/mirego/trikot/endoscope/viewmodels/PublisherSnapshot;
+}
+

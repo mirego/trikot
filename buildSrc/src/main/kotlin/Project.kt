@@ -26,5 +26,8 @@ object Project {
     const val TRIKOT_DATASOURCES_CORE = ":trikot-datasources:datasources-core"
     const val TRIKOT_DATASOURCES_STREAMS = ":trikot-datasources:datasources-streams"
     const val TRIKOT_DATASOURCES_FLOW = ":trikot-datasources:datasources-flow"
+    const val TRIKOT_ENDOSCOPE_VMD_FLOW = ":trikot-endoscope:endoscope-vmd-flow"
+    const val TRIKOT_ENDOSCOPE_VMD_STREAMS = ":trikot-endoscope:endoscope-vmd-streams"
+    const val TRIKOT_ENDOSCOPE_VIEWMODELS = ":trikot-endoscope:endoscope-viewmodels"
     const val TRIKOT_SAMPLES_FRAMEWORK_NAME = "TRIKOT_FRAMEWORK_NAME"
 }

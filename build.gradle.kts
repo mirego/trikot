@@ -1,4 +1,6 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 val samplesEnabled = !extra.has("disable_samples")
 
@@ -45,6 +47,25 @@ allprojects {
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
 
+    plugins.withId("org.jetbrains.kotlin.jvm") {
+        extensions.configure<JavaPluginExtension> {
+            sourceCompatibility = JavaVersion.VERSION_17
+            targetCompatibility = JavaVersion.VERSION_17
+        }
+        tasks.withType<KotlinJvmCompile>().configureEach {
+            compilerOptions {
+                jvmTarget.set(JvmTarget.JVM_17)
+            }
+        }
+    }
+
+    plugins.withId("org.jetbrains.kotlin.android") {
+        tasks.withType<KotlinJvmCompile>().configureEach {
+            compilerOptions {
+                jvmTarget.set(JvmTarget.JVM_17)
+            }
+        }
+    }
 
     configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
         version.set("0.48.0")
@@ -75,8 +96,9 @@ tasks {
         destinationFile.set(file("${rootDir}/gradle.properties"))
         properties(java.util.Properties().apply { load(destinationFile.asFile.get().reader()) }.mapKeys { it.key.toString() })
         val gitCommits = "git rev-list --count HEAD".runCommand(workingDir = rootDir)
-        val originalVersion = project.version.toString().replace("-dev\\w+".toRegex(), "").replace("-SNAPSHOT", "")
-        property("version", "$originalVersion-dev$gitCommits")
+        val originalVersion = project.version.toString().replace("-(dev|${ReleaseChannel.EXPERIMENTAL_QUALIFIER})\\w+".toRegex(), "").replace("-SNAPSHOT", "")
+        val qualifier = if (ReleaseChannel.isExperimental(rootDir)) ReleaseChannel.EXPERIMENTAL_QUALIFIER else "dev"
+        property("version", "$originalVersion-$qualifier$gitCommits")
     }
     val tagVersion by registering(TagVersionTask::class)
 }

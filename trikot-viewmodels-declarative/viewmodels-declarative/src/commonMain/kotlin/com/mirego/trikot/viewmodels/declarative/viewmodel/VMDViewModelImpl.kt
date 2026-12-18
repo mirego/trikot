@@ -61,6 +61,9 @@ open class VMDViewModelImpl(override val cancellableManager: CancellableManager)
         )
     }
 
+    fun vmdPropertySnapshot(): Map<String, Any?> =
+        propertyMapping.mapValues { (_, property) -> property.currentValue }
+
     @Suppress("UNCHECKED_CAST")
     protected fun <V> updatePropertyPublisher(
         property: KProperty<V>,

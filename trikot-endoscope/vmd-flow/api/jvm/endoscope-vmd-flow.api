@@ -1,0 +1,4 @@
+public final class com/mirego/trikot/endoscope/vmdflow/VmdFlowEndoscopeKt {
+	public static final fun installTrikotVmdFlow (Lcom/mirego/endoscope/Endoscope;)V
+}
+

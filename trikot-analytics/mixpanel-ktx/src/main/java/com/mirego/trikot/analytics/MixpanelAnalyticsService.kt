@@ -60,7 +60,7 @@ class MixpanelAnalyticsService(
     }
 
     override fun unsetSuperProperties(propertyNames: List<String>) {
-        propertyNames.forEach { name ->
+        for (name in propertyNames) {
             mixpanelAnalytics.unregisterSuperProperty(name)
         }
     }

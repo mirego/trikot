@@ -17,7 +17,7 @@ import com.mirego.trikot.viewmodels.text.TextAppearanceResourceTransform
 
 fun RichText.asSpannableString(context: Context): SpannableString {
     return SpannableString(text).apply {
-        ranges.forEach { range ->
+        for (range in ranges) {
             range.asSpan(context)?.let {
                 setSpan(
                     it,

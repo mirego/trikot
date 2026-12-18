@@ -108,8 +108,8 @@ class AndroidBluetoothManager(val context: Context) : BluetoothManager {
                 if (failed) return
                 super.onBatchScanResults(results)
                 results?.let {
-                    results.forEach {
-                        addResultIfNecessary(it)
+                    for (result in results) {
+                        addResultIfNecessary(result)
                     }
                 }
             }

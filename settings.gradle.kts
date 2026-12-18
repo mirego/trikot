@@ -53,6 +53,12 @@ include(":trikot-viewmodels-declarative-compiler:viewmodels-declarative-compiler
 include(":trikot-viewmodels-declarative-compiler:viewmodels-declarative-compiler-flow")
 include(":trikot-bluetooth:bluetooth")
 include(":trikot-graphql:graphql")
+include(":trikot-endoscope:endoscope-vmd-flow")
+include(":trikot-endoscope:endoscope-vmd-streams")
+include(":trikot-endoscope:endoscope-viewmodels")
+project(":trikot-endoscope:endoscope-viewmodels").projectDir = file("trikot-endoscope/viewmodels")
+project(":trikot-endoscope:endoscope-vmd-streams").projectDir = file("trikot-endoscope/vmd-streams")
+project(":trikot-endoscope:endoscope-vmd-flow").projectDir = file("trikot-endoscope/vmd-flow")
 include(":trikot-swift-extensions-plugin")
 
 if (samplesEnabled) {

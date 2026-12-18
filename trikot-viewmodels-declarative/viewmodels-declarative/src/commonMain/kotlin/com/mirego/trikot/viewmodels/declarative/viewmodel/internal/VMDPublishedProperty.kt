@@ -24,6 +24,9 @@ abstract class VMDPublishedProperty<V>(initialValue: V, listener: VMDPropertyCha
     private val internalValuePublisher = BehaviorSubjectImpl(ValueContainer(initialValue))
     val valuePublisher = internalValuePublisher.map { it.value }
 
+    internal val currentValue: V
+        get() = internalValuePublisher.valueOrThrow.value
+
     private val cancellableManagerProvider = CancellableManagerProvider()
 
     init {
